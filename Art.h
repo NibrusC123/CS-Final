@@ -1,8 +1,11 @@
-#ifdef ART_H
+#ifndef ART_H
 #define ART_H
 
-class Player {
+class Art {
+    private:
 
-}
+    public:
+
+};
 
 #endif

@@ -1,8 +1,11 @@
-#ifdef NIGHTSHIFT_H
+#ifndef NIGHTSHIFT_H
 #define NIGHTSHIFT_H
 
-class Player {
+class NightShift {
+    private:
 
-}
+    public:
+
+};
 
 #endif

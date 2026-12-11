@@ -1,8 +1,11 @@
-#ifdef PLAYER_H
+#ifndef PLAYER_H
 #define PLAYER_H
 
 class Player {
+    private:
 
-}
+    public:
+        Player(string playerName);
+};
 
 #endif

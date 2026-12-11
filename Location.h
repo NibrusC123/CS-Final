@@ -1,8 +1,11 @@
-#ifdef LOCATION_H
+#ifndef LOCATION_H
 #define LOCATION_H
 
-class Player {
+class Location {
+    private:
 
-}
+    public:
+        
+};
 
 #endif

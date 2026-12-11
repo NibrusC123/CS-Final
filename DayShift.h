@@ -1,8 +1,11 @@
-#ifdef DAYSHIFT_H
+#ifndef DAYSHIFT_H
 #define DAYSHIFT_H
 
-class Player {
+class DayShift {
+    private:
 
-}
+    public:
+        
+};
 
 #endif
