@@ -1,11 +1,9 @@
 #ifndef DAYSHIFT_H
 #define DAYSHIFT_H
 
-class DayShift {
-    private:
+#include "Player.h"
 
-    public:
-        
-};
+using namespace std;
+void runDayshift(Player& player);
 
 #endif
