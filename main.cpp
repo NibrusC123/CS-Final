@@ -66,7 +66,7 @@ int main() {
 
         // Go out into Neon Bay after every day except the final Day 10 finale
         if (player.getPlayerDay() < MAX_DAYS) {
-            runNightShift();
+            runNightShift(Player& player, vector<Location*>& locations);
         }
 
         if (player.getMoney() >= player.getTargetMoney()) {
