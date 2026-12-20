@@ -3,13 +3,14 @@
 
 #include <string>
 #include <vector>
+
 using namespace std;
 
 class Player {
 private:
     string name;
-    int day;
     string difficulty;
+    int day;
     int money;
     int targetMoney;
     int reputation;
@@ -23,9 +24,10 @@ private:
 
 public:
     Player(string playerName, string diff = "medium");
+
     string getPlayerName();
-    int getPlayerDay();
     string getDifficulty();
+    int getPlayerDay();
     int getMoney();
     int getTargetMoney();
     int getReputation();
@@ -35,6 +37,23 @@ public:
     int getTimeBonus();
     int getTotalServed();
     int getTotalMistakes();
+
+    void nextDay();
+    void addMoney(int amount);
+    bool spendMoney(int amount);
+    void changeReputation(int amount);
+    void addChips(int amount);
+    bool spendChips(int amount);
+    void upgradeSpeed();
+    void addTipBonus(int amount);
+    void addTimeBonus(int amount);
+    void addServed();
+    void addMistake();
+
+    void addItem(string item);
+    bool hasItem(string item);
+    void printInventory();
+    void displayStats();
 };
 
 #endif

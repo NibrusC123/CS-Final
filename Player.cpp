@@ -1,11 +1,13 @@
 #include "Player.h"
-#include "string"
+#include <string>
 #include <iostream>
+
+using namespace std;
 
 Player::Player(string playerName, string diff) {
     name = playerName;
-    day = 1;
     difficulty = diff;
+    day = 1;
     speedLevel = 0;
     tipBonus = 0;
     timeBonus = 0;
@@ -32,8 +34,6 @@ Player::Player(string playerName, string diff) {
 
     inventory.push_back("Rusty Spatula");
 }
-
-// All the get methods for the Player class so we can use it in other parts of the game
 
 string Player::getPlayerName() {
     return name;
@@ -81,4 +81,103 @@ int Player::getTotalServed() {
 
 int Player::getTotalMistakes() {
     return totalMistakes;
+}
+
+void Player::nextDay() {
+    day++;
+}
+
+void Player::addMoney(int amount) {
+    money += amount;
+    if (money < 0) {
+        money = 0;
+    }
+}
+
+bool Player::spendMoney(int amount) {
+    if (money >= amount) {
+        money -= amount;
+        return true;
+    }
+    return false;
+}
+
+void Player::changeReputation(int amount) {
+    reputation += amount;
+    if (reputation > 100) {
+        reputation = 100;
+    }
+    if (reputation < 0) {
+        reputation = 0;
+    }
+}
+
+void Player::addChips(int amount) {
+    chips += amount;
+    if (chips < 0) {
+        chips = 0;
+    }
+}
+
+bool Player::spendChips(int amount) {
+    if (chips >= amount) {
+        chips -= amount;
+        return true;
+    }
+    return false;
+}
+
+void Player::upgradeSpeed() {
+    speedLevel++;
+}
+
+void Player::addTipBonus(int amount) {
+    tipBonus += amount;
+}
+
+void Player::addTimeBonus(int amount) {
+    timeBonus += amount;
+}
+
+void Player::addServed() {
+    totalServed++;
+}
+
+void Player::addMistake() {
+    totalMistakes++;
+}
+
+void Player::addItem(string item) {
+    inventory.push_back(item);
+}
+
+bool Player::hasItem(string item) {
+    for (int i = 0; i < (int)inventory.size(); i++) {
+        if (inventory[i] == item) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void Player::printInventory() {
+    cout << "Gear & Upgrades: ";
+    for (int i = 0; i < (int)inventory.size(); i++) {
+        cout << inventory[i];
+        if (i < (int)inventory.size() - 1) {
+            cout << ", ";
+        }
+    }
+    cout << endl;
+}
+
+void Player::displayStats() {
+    cout << "\n+------------------------------------------+\n";
+    cout << "  CHEF: " << name << "  |  DAY " << day << " (" << difficulty << ")\n";
+    cout << "  Cash: $" << money << " / $" << targetMoney << "  |  Chips: " << chips << "\n";
+    cout << "  Reputation: " << reputation << "/100\n";
+    cout << "  Orders Served: " << totalServed << "  |  Mistakes: " << totalMistakes << "\n";
+    cout << "  ";
+    printInventory();
+    cout << "+------------------------------------------+\n";
 }

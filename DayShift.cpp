@@ -1,10 +1,368 @@
 #include "DayShift.h"
+#include "Art.h"
 #include <iostream>
-#include <string>
 #include <cstdlib>
+#include <ctime>
+#include <string>
+#include <vector>
+
 using namespace std;
 
-void runDayshift(Player& player) {
-    // Placeholder for the day shift logic
-    // This function will handle the gameplay during the day shift
+vector<string> getMenuNames() {
+    vector<string> names;
+    names.push_back("Sizzle Burger");
+    names.push_back("Street Taco");
+    names.push_back("Loaded Fries");
+    return names;
+}
+
+vector<string> getMenuSequences() {
+    vector<string> sequences;
+    // base sequences without the final 9 (Wrap & Serve)
+    sequences.push_back("213");
+    sequences.push_back("617");
+    sequences.push_back("453");
+    return sequences;
+}
+
+vector<int> getMenuPayouts() {
+    vector<int> payouts;
+    payouts.push_back(45);
+    payouts.push_back(40);
+    payouts.push_back(35);
+    return payouts;
+}
+
+void playMorningStory(Player& player) {
+    int d = player.getPlayerDay();
+    string goalStr = "$" + to_string(player.getTargetMoney());
+
+    if (d == 1) {
+        printText("[Terry]: Alright " + player.getPlayerName() + ", listen up. We're parked right in downtown Neon Bay.", 25, 800);
+        printText("[Terry]: Big Sal from the City Permit Office gave us until Day 10 to pay off our " + goalStr + " truck lease.", 25, 900);
+        printText("[Terry]: Day 10 is the Neon Bay Harbor Food Festival. Hit " + goalStr + " anytime before then and we win!", 25, 900);
+        printText("[Terry]: Today should be chill - no timers yet. Just get the orders right!\n", 25, 800);
+    } else if (d == 2) {
+        printText("[Terry]: Nice work yesterday. Word is already getting around Neon Bay.", 25, 800);
+        if (player.getDifficulty() == "hard") {
+            printText("[Terry]: Heads up - on Hard mode, orders are already TIMED starting today!\n", 25, 800);
+        } else {
+            printText("[Terry]: Expect a few more picky eaters asking for extra sauce or spice today.\n", 25, 800);
+        }
+    } else if (d == 3) {
+        printText("[Terry]: The lunch rush is picking up fast!", 25, 800);
+        if (player.getDifficulty() == "medium") {
+            printText("[Terry]: Customers are on their lunch break now - orders are TIMED starting today!", 25, 900);
+        }
+        printText("[Terry]: Make sure to explore Neon Bay at night and check the Supply Shop for gear.\n", 25, 800);
+    } else if (d == 4) {
+        printText("[Terry]: Big Sal drove by this morning glaring at our bumper. Keep that cash stacking.", 25, 800);
+        if (player.getDifficulty() == "easy") {
+            printText("[Terry]: Lunch rush timers start today, so keep your eyes on the grill!\n", 25, 800);
+        } else if (player.getDifficulty() == "hard") {
+            printText("[Terry]: Customers are starting to ask for DOUBLE extras today. Stay sharp!\n", 25, 800);
+        } else {
+            cout << endl;
+        }
+    } else if (d == 5) {
+        printText("[Terry]: Halfway to the Day 10 Festival! You're at $" + to_string(player.getMoney()) + " out of " + goalStr + ".", 25, 900);
+        printText("[Terry]: The city crowd is getting hungrier. Stay sharp on the grill!\n", 25, 800);
+    } else if (d == 6) {
+        printText("[Terry]: Watch out today - people are ordering DOUBLE extras now and they want it fast.\n", 25, 800);
+    } else if (d == 7) {
+        printText("[Terry]: Some food bloggers posted about our Sizzle Burgers. Lines are longer than ever!\n", 25, 800);
+    } else if (d == 8) {
+        printText("[Terry]: Only two days left after today. Big Sal already printed the tow papers just in case.", 25, 900);
+        printText("[Terry]: Let's prove him wrong.\n", 25, 800);
+    } else if (d == 9) {
+        printText("[Terry]: Tomorrow is Day 10 - the Neon Bay Harbor Food Festival!", 25, 900);
+        printText("[Terry]: Tonight is your LAST night to explore Neon Bay or buy upgrades. Make today count!\n", 25, 900);
+    } else if (d == 10) {
+        printText("[Terry]: THIS IS IT! Day 10: The Neon Bay Harbor Food Festival!", 25, 900);
+        printText("[Terry]: The pier is packed! Every order pays DOUBLE today. Get us to " + goalStr + "!\n", 25, 1000);
+    }
+}
+
+string buildExpectedSequence(string baseSeq, string extraCode, int speedLevel) {
+    string result = baseSeq;
+
+    // Golden Rule #3 from cookbook: Speed upgrades skip the first prep step!
+    if (speedLevel >= 1 && result.length() > 1) {
+        result = result.substr(1);
+    }
+
+    // Golden Rule #2: extra additives go right before wrapping (9)
+    result = result + extraCode + "9";
+    return result;
+}
+
+bool serveCustomer(Player& player, int customerNum, int totalCustomers, int timeLimit, int& earnedToday) {
+    vector<string> menuNames = getMenuNames();
+    vector<string> menuSequences = getMenuSequences();
+    vector<int> menuPayouts = getMenuPayouts();
+
+    int dishIndex = rand() % menuNames.size();
+    string dishName = menuNames[dishIndex];
+    string dishBaseSeq = menuSequences[dishIndex];
+    int dishPayout = menuPayouts[dishIndex];
+
+    int day = player.getPlayerDay();
+    string diff = player.getDifficulty();
+    string extraText = "No extras";
+    string extraCode = "";
+    int extraPay = 0;
+
+    // double extras start Day 4 on hard, Day 6 on easy/medium
+    int doubleExtraStartDay = 6;
+    if (diff == "hard") {
+        doubleExtraStartDay = 4;
+    }
+
+    int roll = rand() % 100;
+    if (day == 1) {
+        if (roll < 30) {
+            if (rand() % 2 == 0) {
+                extraText = "Extra Sauce";
+                extraCode = "7";
+            } else {
+                extraText = "Extra Spice";
+                extraCode = "8";
+            }
+            extraPay = 15;
+        }
+    } else if (day < doubleExtraStartDay) {
+        if (roll < 55) {
+            if (rand() % 2 == 0) {
+                extraText = "Extra Sauce";
+                extraCode = "7";
+            } else {
+                extraText = "Extra Spice";
+                extraCode = "8";
+            }
+            extraPay = 15;
+        }
+    } else {
+        if (roll < 35) {
+            extraText = "Extra Sauce THEN Extra Spice";
+            extraCode = "78";
+            extraPay = 30;
+        } else if (roll < 75) {
+            if (rand() % 2 == 0) {
+                extraText = "Extra Sauce";
+                extraCode = "7";
+            } else {
+                extraText = "Extra Spice";
+                extraCode = "8";
+            }
+            extraPay = 15;
+        }
+    }
+
+    string expected = buildExpectedSequence(dishBaseSeq, extraCode, player.getSpeedLevel());
+
+    time_t startTime = time(0);
+    string input;
+
+    while (true) {
+        cout << "--------------------------------------------------------------------\n";
+        cout << "  CUSTOMER #" << customerNum << " of " << totalCustomers << "\n";
+        cout << "  \"Hey! Can I get a " << dishName;
+        if (extraCode != "") {
+            cout << " with " << extraText;
+        }
+        cout << "?\"\n";
+
+        if (timeLimit > 0) {
+            cout << "  Time Limit: " << timeLimit << " seconds";
+        } else {
+            cout << "  Time Limit: None (Relaxed Shift)";
+        }
+        if (player.getSpeedLevel() >= 1) {
+            cout << "  |  [TURBO GRILL ACTIVE: Skip 1st step!]";
+        }
+        cout << "\n--------------------------------------------------------------------\n";
+        cout << "Station: [1]Patty [2]Bun [3]Cheese [4]Fries [5]Fry [6]Tortilla [7]Sauce [8]Spice [9]Wrap\n";
+        cout << "Enter sequence (no spaces) or type \"cookbook\": ";
+
+        cin >> input;
+
+        if (input == "cookbook" || input == "Cookbook") {
+            printCookbook();
+            continue;
+        }
+        break;
+    }
+
+    int elapsed = (int)(time(0) - startTime);
+
+    int diffPayBonus = 0;
+    int wrongCashPenalty = 15;
+    int wrongRepPenalty = 10;
+
+    if (diff == "easy") {
+        diffPayBonus = 15;
+        wrongCashPenalty = 10;
+        wrongRepPenalty = 6;
+    } else if (diff == "hard") {
+        diffPayBonus = 0;
+        wrongCashPenalty = 25;
+        wrongRepPenalty = 15;
+    }
+
+    int pay = dishPayout + extraPay + player.getTipBonus() + diffPayBonus;
+    if (day == 10) {
+        pay = pay * 2; // Day 10 Festival pays double!
+    }
+
+    if (input == expected) {
+        if (timeLimit > 0 && elapsed > timeLimit) {
+            int halfPay = pay / 2;
+            cout << "\n[Customer]: \"Finally! Took you " << elapsed << " seconds!\"\n";
+            cout << ">> Too slow! Half pay (+$" << halfPay << ") and -5 Reputation.\n\n";
+            player.addMoney(halfPay);
+            player.changeReputation(-5);
+            player.addServed();
+            earnedToday += halfPay;
+            return true;
+        } else {
+            int speedTip = 0;
+            if (timeLimit > 0 && elapsed <= timeLimit / 2) {
+                speedTip = 20;
+                cout << "\n[Customer]: \"WHOA that was fast (" << elapsed << "s)! Keep the change!\"\n";
+            } else {
+                cout << "\n[Customer]: \"Awesome, smells amazing! Thanks!\"\n";
+            }
+            int totalPay = pay + speedTip;
+            cout << ">> Order nailed! +$" << totalPay << " and +4 Reputation.\n\n";
+            player.addMoney(totalPay);
+            player.changeReputation(4);
+            player.addServed();
+            earnedToday += totalPay;
+            return true;
+        }
+    } else {
+        cout << "\n[Customer]: \"Ew, this isn't what I ordered at all!\"\n";
+        cout << ">> Wrong sequence! Expected: " << expected << "\n";
+        cout << ">> Penalty: -$" << wrongCashPenalty << " wasted ingredients and -" << wrongRepPenalty << " Reputation.\n\n";
+        player.addMoney(-wrongCashPenalty);
+        player.changeReputation(-wrongRepPenalty);
+        player.addMistake();
+        return false;
+    }
+}
+
+void printDayReport(Player& player, int servedToday, int mistakesToday, int earnedToday, int repBonus) {
+    cout << "\n====================================================================\n";
+    cout << "                     END OF DAY " << player.getPlayerDay() << " REPORT\n";
+    cout << "====================================================================\n";
+    cout << "  Orders Completed : " << servedToday << "\n";
+    cout << "  Mistakes Made    : " << mistakesToday << "\n";
+    cout << "  Order Earnings   : $" << earnedToday << "\n";
+    cout << "  Tip Jar Bonus    : $" << repBonus << " (based on Reputation)\n";
+    cout << "  ----------------------------------------------------------------\n";
+    cout << "  Total Cash       : $" << player.getMoney() << " / $" << player.getTargetMoney() << " Goal\n";
+    cout << "  Reputation       : " << player.getReputation() << "/100\n";
+    cout << "  Arcade Chips     : " << player.getChips() << "\n";
+    cout << "====================================================================\n\n";
+}
+
+void runDayShift(Player& player) {
+    int day = player.getPlayerDay();
+    string diff = player.getDifficulty();
+
+    printDayStart(day);
+    playMorningStory(player);
+
+    // Pick random number of customers and timer based on day + difficulty
+    int numCustomers;
+    int timeLimit = 0;
+
+    if (day == 1) {
+        numCustomers = 2 + rand() % 2; // 2 to 3
+    } else if (day == 2) {
+        numCustomers = 3 + rand() % 2; // 3 to 4
+    } else if (day <= 5) {
+        numCustomers = 4 + rand() % 2; // 4 to 5
+    } else if (day <= 8) {
+        numCustomers = 5 + rand() % 2; // 5 to 6
+    } else if (day == 9) {
+        numCustomers = 6;
+    } else {
+        numCustomers = 7;
+    }
+
+    if (diff == "hard") {
+        numCustomers++; // extra customer every day on hard
+    }
+
+    // Decide when timers turn on
+    int timerStartDay = 3;
+    if (diff == "easy") {
+        timerStartDay = 4;
+    } else if (diff == "hard") {
+        timerStartDay = 2;
+    }
+
+    if (day >= timerStartDay) {
+        if (day <= 5) {
+            timeLimit = 24;
+        } else if (day <= 8) {
+            timeLimit = 18;
+        } else {
+            timeLimit = 15;
+        }
+
+        if (diff == "easy") {
+            timeLimit += 8;
+        } else if (diff == "hard") {
+            timeLimit -= 4;
+            if (timeLimit < 10) {
+                timeLimit = 10;
+            }
+        }
+        timeLimit += player.getTimeBonus();
+    }
+
+    int servedToday = 0;
+    int mistakesToday = 0;
+    int earnedToday = 0;
+
+    for (int i = 1; i <= numCustomers; i++) {
+        bool success = serveCustomer(player, i, numCustomers, timeLimit, earnedToday);
+        if (success) {
+            servedToday++;
+        } else {
+            mistakesToday++;
+        }
+
+        // Instant win if we hit the money target mid-shift!
+        if (player.getMoney() >= player.getTargetMoney()) {
+            printText("[Terry]: HOLD EVERYTHING! Count that register - we just hit $" + to_string(player.getTargetMoney()) + "!", 25, 1000);
+            printText("[Terry]: Slam the window shut early, kid! We saved the truck!\n", 25, 1000);
+            break;
+        }
+
+        // If reputation drops to 0, truck gets shut down immediately
+        if (player.getReputation() <= 0) {
+            printText("[Terry]: Too many angry customers! The health inspector just shut our window!", 25, 1000);
+            break;
+        }
+    }
+
+    int repBonus = 0;
+    if (player.getReputation() > 0 && player.getMoney() < player.getTargetMoney()) {
+        repBonus = player.getReputation() * 2;
+        player.addMoney(repBonus);
+    }
+
+    printDayReport(player, servedToday, mistakesToday, earnedToday, repBonus);
+
+    if (player.getMoney() >= player.getTargetMoney()) {
+        printText("[Terry]: With the tip jar counted, we officially have enough to pay off Big Sal!\n", 25, 1000);
+        return;
+    }
+
+    cout << "Press Enter to close up the truck...";
+    cin.ignore(1000, '\n');
+    cin.get();
 }
