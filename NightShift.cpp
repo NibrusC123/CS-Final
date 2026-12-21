@@ -10,30 +10,30 @@ using namespace std;
 vector<Location*> createCityLocations() {
     vector<Location*> city;
 
-    // 0: Home Base
+    // Starting area
     city.push_back(new Location("Food Truck Lot", "Your parked Sizzle & Grind van. Four roads lead out into Neon Bay.", "truck"));
 
-    // 1 - 4: North District (Downtown -> Casino)
+    // North District
     city.push_back(new Location("Neon Main Street", "Bright billboards flicker over a busy avenue lined with late-night crowds.", "street"));
     city.push_back(new Location("Arcade Alleyway", "A tight alley pulsing with bass and glowing pink tubes from the arcade ahead.", "street"));
-    city.push_back(new Location("Midnight Diner Corner", "Locals sip coffee outside a chrome 24-hour diner. Good place to hear gossip.", "diner"));
+    city.push_back(new Location("Midnight Diner Corner", "Locals sip coffee outside a chrome diner. Good place to hear gossip.", "diner"));
     city.push_back(new Location("Lucky Grill Arcade & Casino", "Ringing slot machines and rigged street dice tables fill the smoky room.", "casino"));
 
-    // 5 - 9: East District (Back Alley -> Supply Shop)
+    // East District
     city.push_back(new Location("Dim Back Alley", "A narrow brick shortcut behind the truck lot. Steam rises from old vents.", "street"));
     city.push_back(new Location("Dumpster Bend", "A sharp turn by rattling dumpsters and a humming soda machine.", "dumpster"));
-    city.push_back(new Location("Graffiti Tunnel", "An echoing concrete underpass covered in wild spray-painted food murals.", "street"));
-    city.push_back(new Location("Rusty Overpass", "Beneath the highway ramp where night-shift mechanics park their vans.", "street"));
-    city.push_back(new Location("Wrench & Grill Supply Shop", "Shelves of heavy-duty kitchen upgrades, steel spatulas, and turbo burners.", "shop"));
+    city.push_back(new Location("Graffiti Tunnel", "An echoing concrete underpass covered in wild spray painted food murals.", "street"));
+    city.push_back(new Location("Rusty Overpass", "Beneath the highway ramp where nightshift mechanics park their vans.", "street"));
+    city.push_back(new Location("Wrench & Grill Supply Shop", "Shelves of heavy duty kitchen upgrades, steel spatulas, and turbo burners.", "shop"));
 
-    // 10 - 14: South District (Boardwalk -> Harbor Pier)
+    // South District
     city.push_back(new Location("Boardwalk Entrance", "Salty ocean air hits you as wooden planks lead south toward the bay.", "street"));
     city.push_back(new Location("Bait & Tackle Stand", "A crooked wooden shack where an old fisherman mends his nets.", "bait"));
     city.push_back(new Location("Souvenir Strip", "Rows of shuttered tourist booths lit by swaying yellow bulbs.", "street"));
     city.push_back(new Location("Lantern Walkway", "Paper lanterns swing gently above dark rippling harbor water.", "street"));
     city.push_back(new Location("Neon Bay Harbor Pier", "The edge of the pier where the big Day 10 Harbor Food Festival will be held.", "pier"));
 
-    // 15 - 19: West District (Industrial -> Permit Office & Night Bakery)
+    // West District (Industrial -> Permit Office & Night Bakery)
     city.push_back(new Location("Industrial Strip", "Quiet brick warehouses and buzzing transformers on the west side of town.", "street"));
     city.push_back(new Location("Old Train Tracks", "Rusted freight rails cutting past an abandoned brick depot.", "tracks"));
     city.push_back(new Location("Spice Market Lane", "Closed market stalls that still smell faintly of roasted garlic and chili.", "street"));
@@ -59,7 +59,7 @@ vector<Location*> createCityLocations() {
 
     city[4]->addExit(city[2]);
     city[4]->addExit(city[3]);
-    city[4]->addExit(city[0]); // quick cab/walk back to truck
+    city[4]->addExit(city[0]);
 
     // East District links
     city[5]->addExit(city[6]);
@@ -77,7 +77,7 @@ vector<Location*> createCityLocations() {
     city[8]->addExit(city[7]);
 
     city[9]->addExit(city[8]);
-    city[9]->addExit(city[0]); // quick walk back to truck
+    city[9]->addExit(city[0]);
 
     // South District links
     city[10]->addExit(city[11]);
@@ -95,7 +95,7 @@ vector<Location*> createCityLocations() {
     city[13]->addExit(city[12]);
 
     city[14]->addExit(city[13]);
-    city[14]->addExit(city[0]); // quick walk back to truck
+    city[14]->addExit(city[0]);
 
     // West District links
     city[15]->addExit(city[16]);
@@ -113,11 +113,12 @@ vector<Location*> createCityLocations() {
     city[18]->addExit(city[17]);
 
     city[19]->addExit(city[17]);
-    city[19]->addExit(city[0]); // quick walk back to truck
+    city[19]->addExit(city[0]);
 
     return city;
 }
 
+// memory leak prevention
 void freeCityLocations(vector<Location*>& locations) {
     for (int i = 0; i < (int)locations.size(); i++) {
         delete locations[i];
@@ -125,15 +126,17 @@ void freeCityLocations(vector<Location*>& locations) {
     locations.clear();
 }
 
+// after each day
 void resetCityEvents(vector<Location*>& locations) {
     for (int i = 0; i < (int)locations.size(); i++) {
         locations[i]->setVisited(false);
     }
 }
 
+
 void playDiceGame(Player& player) {
     if (player.getChips() <= 0) {
-        cout << "\nYou don't have any chips! Buy some at the counter first.\n";
+        cout << "\nYou don't have any chips. Buy some at the counter first.\n";
         return;
     }
 
@@ -143,11 +146,7 @@ void playDiceGame(Player& player) {
     cout << "How many chips do you want to bet? (0 to cancel): ";
     cin >> bet;
 
-    if (cin.fail() || bet <= 0) {
-        cin.clear();
-        cin.ignore(1000, '\n');
-        return;
-    }
+    // Balancing game otherwise too easy to farm chips
     if (bet > 20) {
         cout << "House limit is 20 chips per roll!\n";
         return;
@@ -157,7 +156,7 @@ void playDiceGame(Player& player) {
         return;
     }
 
-    // Rigged odds: Player rolls 1-6, Dealer uses a loaded die that rolls 2-6 and wins ties (~33% win chance)
+    // Rigged odds for casino, player rolls 1-6, dealer rolls 2-6
     int playerRoll = 1 + rand() % 6;
     int dealerRoll = 2 + rand() % 5;
 
@@ -201,7 +200,7 @@ void playSlotsGame(Player& player) {
         return;
     }
 
-    // 5 symbols -> rigged house edge so you can't easily farm to the win goal
+    // 5 symbols, rigged the house edge so you can't easily farm to the win goal
     string symbols[5] = {"7", "$", "*", "#", "@"};
     int s1 = rand() % 5;
     int s2 = rand() % 5;
@@ -254,12 +253,6 @@ void visitCasino(Player& player) {
         cout << "5. Step Back Into Lobby\n";
         cout << "Choose an option: ";
         cin >> choice;
-
-        if (cin.fail()) {
-            cin.clear();
-            cin.ignore(1000, '\n');
-            choice = 0;
-        }
 
         if (choice == 1) {
             int qty;
@@ -336,12 +329,6 @@ void visitUpgradeShop(Player& player) {
         cout << "What do you want to buy? ";
         cin >> choice;
 
-        if (cin.fail()) {
-            cin.clear();
-            cin.ignore(1000, '\n');
-            choice = 0;
-        }
-
         if (choice == 1) {
             if (player.hasItem("Turbo Grill")) {
                 cout << "You already installed the Turbo Grill!\n";
@@ -392,6 +379,7 @@ void visitUpgradeShop(Player& player) {
 }
 
 void visitHarborPier(Player& player, Location* loc) {
+    // Text if you already visited the pier that night
     if (loc->isVisited()) {
         cout << "\nThe pier is quiet now. You already walked around here tonight.\n";
         return;
@@ -400,6 +388,7 @@ void visitHarborPier(Player& player, Location* loc) {
     loc->setVisited(true);
     printText("\nYou walk out to the end of Neon Bay Harbor Pier under the buzzing streetlamps...", 25, 600);
 
+    // Chance of random event happening at the pier
     int event = rand() % 4;
     if (event == 0) {
         printText("You spot a crumpled $50 bill wedged by a bench! Finder's keepers. (+$50)", 25, 600);
@@ -471,6 +460,7 @@ void handleSideLocationEvent(Player& player, Location* loc) {
 
     loc->setVisited(true);
 
+    // Chances of random things happening at certain locations
     if (t == "diner") {
         int roll = rand() % 2;
         if (roll == 0) {
@@ -573,11 +563,6 @@ void runNightShift(Player& player, vector<Location*>& locations) {
         int choice;
         cin >> choice;
 
-        if (cin.fail()) {
-            cin.clear();
-            cin.ignore(1000, '\n');
-            choice = 0;
-        }
 
         if (choice == specialOption) {
             if (locType == "truck") {

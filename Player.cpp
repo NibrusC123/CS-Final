@@ -31,10 +31,11 @@ Player::Player(string playerName, string diff) {
         reputation = 50;
         chips = 10;
     }
-
+    // Everyone starts with this
     inventory.push_back("Rusty Spatula");
 }
 
+// Fetching all the info on the player
 string Player::getPlayerName() {
     return name;
 }
@@ -87,6 +88,7 @@ void Player::nextDay() {
     day++;
 }
 
+// Functions to update things about hte player
 void Player::addMoney(int amount) {
     money += amount;
     if (money < 0) {

@@ -6,6 +6,7 @@
 
 using namespace std;
 
+// Can make objects that represent one location in the game to store all info about it
 class Location {
 private:
     string name;
